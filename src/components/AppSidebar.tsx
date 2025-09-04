@@ -7,9 +7,14 @@ import {
   Settings,
   Bot,
   Inbox,
-  Send
+  Send,
+  LogOut,
+  User
 } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom"
+import { useAuth } from "@/contexts/AuthContext"
+import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 import {
   Sidebar,
@@ -20,7 +25,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
+  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar"
 
@@ -34,6 +39,7 @@ const navigation = [
 
 export function AppSidebar() {
   const { state } = useSidebar()
+  const { user, signOut } = useAuth()
   const location = useLocation()
   const currentPath = location.pathname
 
@@ -43,6 +49,14 @@ export function AppSidebar() {
     isActive 
       ? "bg-gradient-primary text-white font-medium shadow-glow" 
       : "hover:bg-muted/50 transition-smooth"
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      console.error('Error signing out:', error)
+    }
+  }
 
   return (
     <Sidebar
@@ -101,6 +115,39 @@ export function AppSidebar() {
           </div>
         )}
       </SidebarContent>
+
+      <SidebarFooter>
+        <div className="p-2 border-t border-border">
+          {state !== "collapsed" && user && (
+            <div className="flex items-center space-x-3 mb-3 p-2">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={user.user_metadata?.avatar_url} />
+                <AvatarFallback className="bg-gradient-primary text-white">
+                  {user.email?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">
+                  {user.user_metadata?.full_name || user.email}
+                </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+          )}
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleSignOut}
+            className="w-full justify-start text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            {state !== "collapsed" && "Sign Out"}
+          </Button>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   )
 }

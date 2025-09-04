@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      emails: {
+        Row: {
+          ai_response: string | null
+          body: string
+          created_at: string
+          id: string
+          priority: string
+          received_at: string
+          responded_at: string | null
+          sender_email: string
+          sender_name: string | null
+          sentiment: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_response?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          priority?: string
+          received_at?: string
+          responded_at?: string | null
+          sender_email: string
+          sender_name?: string | null
+          sentiment?: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_response?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          priority?: string
+          received_at?: string
+          responded_at?: string | null
+          sender_email?: string
+          sender_name?: string | null
+          sentiment?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

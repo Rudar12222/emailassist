@@ -8,16 +8,16 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 3%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 240 5% 6%;
+    --card-foreground: 0 0% 95%;
 
     --popover: 240 5% 6%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 217 91% 60%;
+    --primary: 280 100% 70%;
     --primary-foreground: 0 0% 98%;
 
     --secondary: 240 4% 16%;
@@ -34,44 +34,53 @@ All colors MUST be HSL.
 
     --border: 240 6% 20%;
     --input: 240 6% 20%;
-    --ring: 217 91% 60%;
+    --ring: 280 100% 70%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
-    /* AI Assistant Color Palette */
-    --ai-primary: 217 91% 60%;
-    --ai-primary-light: 217 91% 70%;
-    --ai-secondary: 264 83% 58%;
-    --ai-accent: 142 76% 36%;
-    --ai-warning: 38 92% 50%;
-    --ai-danger: 0 72% 51%;
-    --ai-success: 142 76% 36%;
+    /* Modern Vibrant AI Color Palette */
+    --ai-primary: 280 100% 70%;
+    --ai-primary-light: 280 100% 80%;
+    --ai-secondary: 200 100% 65%;
+    --ai-tertiary: 320 100% 75%;
+    --ai-accent: 160 84% 55%;
+    --ai-warning: 38 92% 60%;
+    --ai-danger: 0 84% 60%;
+    --ai-success: 160 84% 55%;
     
-    /* Priority Colors */
-    --priority-urgent: 0 72% 51%;
-    --priority-medium: 38 92% 50%;
-    --priority-low: 142 76% 36%;
+    /* Priority Colors with More Vibrance */
+    --priority-urgent: 0 84% 60%;
+    --priority-medium: 38 100% 65%;
+    --priority-low: 160 84% 55%;
     
     /* Sentiment Colors */
-    --sentiment-positive: 142 76% 36%;
-    --sentiment-negative: 0 72% 51%;
+    --sentiment-positive: 160 84% 55%;
+    --sentiment-negative: 0 84% 60%;
     --sentiment-neutral: 217 32% 17%;
     
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(264 83% 58%));
-    --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(158 64% 52%));
-    --gradient-warning: linear-gradient(135deg, hsl(38 92% 50%), hsl(54 91% 95%));
-    --gradient-danger: linear-gradient(135deg, hsl(0 72% 51%), hsl(0 84% 60%));
+    /* Modern Vibrant Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(280 100% 70%), hsl(200 100% 65%));
+    --gradient-secondary: linear-gradient(135deg, hsl(320 100% 75%), hsl(280 100% 70%));
+    --gradient-success: linear-gradient(135deg, hsl(160 84% 55%), hsl(140 80% 60%));
+    --gradient-warning: linear-gradient(135deg, hsl(38 100% 65%), hsl(60 100% 70%));
+    --gradient-danger: linear-gradient(135deg, hsl(0 84% 60%), hsl(15 84% 65%));
     --gradient-card: linear-gradient(135deg, hsl(240 5% 6%), hsl(240 6% 10%));
+    --gradient-hero: linear-gradient(135deg, hsl(280 100% 70%) 0%, hsl(200 100% 65%) 50%, hsl(320 100% 75%) 100%);
+    --gradient-mesh: radial-gradient(circle at 50% 50%, hsl(280 100% 70% / 0.1) 0%, transparent 50%), 
+                     radial-gradient(circle at 80% 20%, hsl(200 100% 65% / 0.15) 0%, transparent 50%), 
+                     radial-gradient(circle at 20% 80%, hsl(320 100% 75% / 0.1) 0%, transparent 50%);
     
-    /* Shadows */
-    --shadow-glow: 0 0 30px hsl(var(--ai-primary) / 0.3);
+    /* Enhanced Shadows with Glow Effects */
+    --shadow-glow: 0 0 50px hsl(var(--ai-primary) / 0.4);
+    --shadow-glow-lg: 0 0 80px hsl(var(--ai-primary) / 0.5);
     --shadow-card: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.06);
-    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -2px hsl(0 0% 0% / 0.05);
+    --shadow-lg: 0 20px 25px -5px hsl(0 0% 0% / 0.3), 0 10px 10px -5px hsl(0 0% 0% / 0.04);
+    --shadow-xl: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
     
-    /* Animations */
+    /* Smooth Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     --sidebar-background: 0 0% 98%;
 
@@ -91,7 +100,7 @@ All colors MUST be HSL.
   }
 
   .light {
-    --background: 0 0% 100%;
+    --background: 0 0% 98%;
     --foreground: 240 10% 3.9%;
 
     --card: 0 0% 100%;
@@ -100,7 +109,7 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
 
-    --primary: 217 91% 60%;
+    --primary: 280 100% 70%;
     --primary-foreground: 0 0% 98%;
 
     --secondary: 240 5% 96%;
@@ -117,7 +126,7 @@ All colors MUST be HSL.
 
     --border: 240 6% 90%;
     --input: 240 6% 90%;
-    --ring: 217 91% 60%;
+    --ring: 280 100% 70%;
     
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -137,5 +146,28 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    background-image: var(--gradient-mesh);
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/30 rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/50;
   }
 }

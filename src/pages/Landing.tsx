@@ -68,25 +68,29 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-ai-primary/5">
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Animated Background */}
+      <div className="fixed inset-0 bg-gradient-mesh"></div>
+      <div className="fixed inset-0 bg-gradient-hero opacity-20 animate-pulse-slow"></div>
+      
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+      <nav className="sticky top-0 z-50 border-b border-border/20 bg-background/40 backdrop-blur-2xl">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-                <Mail className="w-5 h-5 text-white" />
+            <div className="flex items-center space-x-3 animate-fade-in">
+              <div className="w-10 h-10 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-glow animate-glow">
+                <Mail className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-ai-primary to-ai-secondary bg-clip-text text-transparent">
-                AI Email Assistant
+              <span className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                AI Email Magic
               </span>
             </div>
             <Button 
               onClick={handleGoogleSignIn} 
               disabled={isSigningIn}
-              className="bg-gradient-primary hover:opacity-90 text-white border-0"
+              className="bg-gradient-primary hover:scale-105 transition-all duration-300 text-white border-0 shadow-glow hover:shadow-glow-lg"
             >
-              {isSigningIn ? "Signing in..." : "Get Started"}
+              {isSigningIn ? "Connecting..." : "✨ Get Started"}
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </div>
@@ -94,52 +98,56 @@ const Landing = () => {
       </nav>
 
       {/* Hero Section */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="text-center max-w-4xl mx-auto">
-          <div className="flex justify-center mb-6">
-            <div className="p-4 bg-gradient-primary rounded-2xl shadow-glow">
-              <Brain className="w-12 h-12 text-white" />
+      <section className="relative container mx-auto px-6 py-32">
+        <div className="text-center max-w-6xl mx-auto">
+          <div className="flex justify-center mb-8 animate-float">
+            <div className="p-6 bg-gradient-primary rounded-3xl shadow-glow-lg animate-glow">
+              <Brain className="w-16 h-16 text-white" />
             </div>
           </div>
           
-          <h1 className="text-6xl font-bold mb-6 bg-gradient-to-r from-foreground via-ai-primary to-ai-secondary bg-clip-text text-transparent leading-tight">
-            Transform Your Email
+          <h1 className="text-7xl md:text-8xl font-black mb-8 bg-gradient-hero bg-clip-text text-transparent leading-none animate-slide-up">
+            Email Magic
             <br />
-            <span className="text-ai-primary">With AI Intelligence</span>
+            <span className="bg-gradient-secondary bg-clip-text text-transparent">Powered by AI</span>
           </h1>
           
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            Experience the future of email management with AI-powered sentiment analysis, 
-            smart prioritization, and instant response generation. Handle support emails 
-            effortlessly and boost your productivity.
+          <p className="text-2xl text-foreground/80 mb-12 max-w-3xl mx-auto leading-relaxed animate-fade-in">
+            🚀 Transform your Gmail into an AI-powered productivity machine. 
+            Get instant sentiment analysis, smart responses, and never miss 
+            an important email again.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-16">
             <Button
               size="lg"
               onClick={handleGoogleSignIn}
               disabled={isSigningIn}
-              className="bg-gradient-primary hover:opacity-90 text-white text-lg px-8 py-4 h-auto border-0 shadow-lg"
+              className="bg-gradient-primary hover:scale-110 transition-all duration-300 text-white text-xl px-12 py-6 h-auto border-0 shadow-glow-lg hover:shadow-xl rounded-2xl font-bold"
             >
-              <Globe className="mr-2 w-5 h-5" />
-              {isSigningIn ? "Connecting..." : "Sign in with Google"}
+              <Globe className="mr-3 w-6 h-6" />
+              {isSigningIn ? "🔮 Connecting..." : "🎯 Connect Gmail"}
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="text-lg px-8 py-4 h-auto border-ai-primary/20 hover:bg-ai-primary/5"
+              className="text-xl px-12 py-6 h-auto border-2 border-primary/50 hover:bg-primary/10 hover:scale-105 transition-all duration-300 rounded-2xl font-semibold"
             >
-              <MessageSquare className="mr-2 w-5 h-5" />
-              Watch Demo
+              <MessageSquare className="mr-3 w-6 h-6" />
+              ▶️ Watch Demo
             </Button>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
+          {/* Enhanced Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-20">
             {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-3xl font-bold text-ai-primary mb-2">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              <div key={index} className="text-center group hover:scale-110 transition-all duration-300">
+                <div className="p-6 bg-gradient-card rounded-3xl border border-primary/20 shadow-card hover:shadow-glow transition-all duration-300">
+                  <div className="text-4xl font-black bg-gradient-primary bg-clip-text text-transparent mb-2">
+                    {stat.value}
+                  </div>
+                  <div className="text-sm text-muted-foreground font-medium">{stat.label}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -147,27 +155,28 @@ const Landing = () => {
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">
-            Why Choose Our <span className="text-ai-primary">AI Assistant?</span>
+      <section className="relative container mx-auto px-6 py-32">
+        <div className="text-center mb-20">
+          <h2 className="text-6xl font-black mb-6 bg-gradient-secondary bg-clip-text text-transparent">
+            Supercharge Your 
+            <span className="bg-gradient-primary bg-clip-text text-transparent"> Email Game</span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Powered by cutting-edge AI technology to revolutionize how you handle email communications
+          <p className="text-2xl text-foreground/70 max-w-3xl mx-auto">
+            🔥 Experience the most advanced email AI on the planet
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {features.map((feature, index) => (
-            <Card key={index} className="bg-gradient-card border-border/50 hover:shadow-lg transition-all duration-300 hover:scale-105">
-              <CardHeader className="text-center pb-4">
-                <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="w-6 h-6 text-white" />
+            <Card key={index} className="group bg-gradient-card border border-primary/20 hover:border-primary/50 hover:shadow-glow-lg transition-all duration-500 hover:scale-105 hover:-translate-y-2 rounded-3xl overflow-hidden">
+              <CardHeader className="text-center pb-6 pt-8">
+                <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-glow">
+                  <feature.icon className="w-8 h-8 text-white" />
                 </div>
-                <CardTitle className="text-lg">{feature.title}</CardTitle>
+                <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <CardDescription className="text-center leading-relaxed">
+              <CardContent className="px-6 pb-8">
+                <CardDescription className="text-center leading-relaxed text-foreground/70">
                   {feature.description}
                 </CardDescription>
               </CardContent>
@@ -177,80 +186,88 @@ const Landing = () => {
       </section>
 
       {/* How It Works */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">
-            Simple. <span className="text-ai-primary">Powerful.</span> Intelligent.
+      <section className="relative container mx-auto px-6 py-32">
+        <div className="text-center mb-20">
+          <h2 className="text-6xl font-black mb-6">
+            Simple. <span className="bg-gradient-primary bg-clip-text text-transparent">Powerful.</span> 
+            <span className="bg-gradient-secondary bg-clip-text text-transparent"> Magical.</span>
           </h2>
-          <p className="text-xl text-muted-foreground">Get started in just 3 easy steps</p>
+          <p className="text-2xl text-foreground/70">🪄 Transform your inbox in 3 magical steps</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-glow">
+        <div className="grid md:grid-cols-3 gap-12">
+          <div className="text-center group">
+            <div className="w-24 h-24 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-glow-lg group-hover:scale-110 transition-all duration-300 animate-float">
               1
             </div>
-            <h3 className="text-xl font-semibold mb-4">Connect Your Email</h3>
-            <p className="text-muted-foreground">
-              Securely connect your Gmail account with OAuth authentication. 
-              We only access emails you give permission for.
+            <h3 className="text-2xl font-bold mb-6 bg-gradient-primary bg-clip-text text-transparent">
+              🔗 Connect Gmail
+            </h3>
+            <p className="text-lg text-foreground/70 leading-relaxed">
+              One-click secure connection with Google OAuth. We request permission to read 
+              and analyze your emails with bank-level security.
             </p>
           </div>
 
-          <div className="text-center">
-            <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-glow">
+          <div className="text-center group">
+            <div className="w-24 h-24 bg-gradient-secondary rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-glow-lg group-hover:scale-110 transition-all duration-300 animate-float" style={{animationDelay: '0.5s'}}>
               2
             </div>
-            <h3 className="text-xl font-semibold mb-4">AI Analysis</h3>
-            <p className="text-muted-foreground">
-              Our AI automatically analyzes sentiment, priority, and context of 
-              incoming support emails in real-time.
+            <h3 className="text-2xl font-bold mb-6 bg-gradient-secondary bg-clip-text text-transparent">
+              🧠 AI Analysis
+            </h3>
+            <p className="text-lg text-foreground/70 leading-relaxed">
+              Our advanced AI instantly analyzes sentiment, urgency, and context. 
+              Every email gets smart categorization and priority scoring.
             </p>
           </div>
 
-          <div className="text-center">
-            <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-glow">
+          <div className="text-center group">
+            <div className="w-24 h-24 bg-gradient-success rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-glow-lg group-hover:scale-110 transition-all duration-300 animate-float" style={{animationDelay: '1s'}}>
               3
             </div>
-            <h3 className="text-xl font-semibold mb-4">Smart Responses</h3>
-            <p className="text-muted-foreground">
-              Generate professional, context-aware responses instantly. 
-              Review, edit, and send with one click.
+            <h3 className="text-2xl font-bold mb-6 bg-gradient-success bg-clip-text text-transparent">
+              ⚡ Smart Responses
+            </h3>
+            <p className="text-lg text-foreground/70 leading-relaxed">
+              Generate perfect, context-aware responses in seconds. 
+              Edit, customize, and send professional replies effortlessly.
             </p>
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="container mx-auto px-6 py-20">
-        <Card className="bg-gradient-primary border-0 text-white text-center p-12 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="text-4xl font-bold mb-4">
-              Ready to Transform Your Email Workflow?
+      <section className="relative container mx-auto px-6 py-32">
+        <Card className="bg-gradient-hero border-2 border-primary/30 text-white text-center p-16 shadow-glow-lg rounded-3xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-mesh opacity-30"></div>
+          <CardHeader className="relative z-10">
+            <CardTitle className="text-6xl font-black mb-8 text-white">
+              🚀 Ready to Go Viral with AI?
             </CardTitle>
-            <CardDescription className="text-white/90 text-xl mb-8">
-              Join thousands of professionals who've already revolutionized their email management
+            <CardDescription className="text-white/90 text-2xl mb-12 max-w-3xl mx-auto">
+              Join the email revolution! Thousands of professionals are already crushing their inbox game
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative z-10">
             <Button
               size="lg"
               variant="secondary"
               onClick={handleGoogleSignIn}
               disabled={isSigningIn}
-              className="bg-white text-ai-primary hover:bg-white/90 text-lg px-8 py-4 h-auto font-semibold"
+              className="bg-white text-primary hover:bg-white/90 hover:scale-110 transition-all duration-300 text-2xl px-16 py-8 h-auto font-black rounded-2xl shadow-xl"
             >
-              <Users className="mr-2 w-5 h-5" />
-              {isSigningIn ? "Getting Started..." : "Start Free Today"}
+              <Users className="mr-3 w-8 h-8" />
+              {isSigningIn ? "🔮 Connecting..." : "🎯 Start Your Journey"}
             </Button>
-            <div className="flex items-center justify-center mt-6 space-x-4 text-white/80">
-              <div className="flex items-center">
-                <CheckCircle className="w-4 h-4 mr-2" />
-                <span className="text-sm">No credit card required</span>
+            <div className="flex items-center justify-center mt-8 space-x-8 text-white/90">
+              <div className="flex items-center text-lg">
+                <CheckCircle className="w-6 h-6 mr-3" />
+                <span className="font-semibold">💯 Free Forever</span>
               </div>
-              <div className="flex items-center">
-                <Star className="w-4 h-4 mr-2 fill-current" />
-                <span className="text-sm">5-star rated</span>
+              <div className="flex items-center text-lg">
+                <Star className="w-6 h-6 mr-3 fill-current" />
+                <span className="font-semibold">⭐ 5-Star Magic</span>
               </div>
             </div>
           </CardContent>
@@ -258,10 +275,20 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border/50 py-8">
+      <footer className="relative border-t border-primary/20 py-12 bg-gradient-card">
         <div className="container mx-auto px-6">
-          <div className="text-center text-muted-foreground">
-            <p>&copy; 2024 AI Email Assistant. All rights reserved.</p>
+          <div className="text-center">
+            <div className="flex items-center justify-center space-x-3 mb-4">
+              <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
+                <Mail className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                AI Email Magic
+              </span>
+            </div>
+            <p className="text-foreground/60 font-medium">
+              ✨ &copy; 2024 AI Email Magic. Crafted with 💜 for email wizards worldwide.
+            </p>
           </div>
         </div>
       </footer>

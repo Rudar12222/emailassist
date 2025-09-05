@@ -66,6 +66,7 @@ export default {
 					primary: 'hsl(var(--ai-primary))',
 					'primary-light': 'hsl(var(--ai-primary-light))',
 					secondary: 'hsl(var(--ai-secondary))',
+					tertiary: 'hsl(var(--ai-tertiary))',
 					accent: 'hsl(var(--ai-accent))',
 					warning: 'hsl(var(--ai-warning))',
 					danger: 'hsl(var(--ai-danger))',
@@ -84,19 +85,25 @@ export default {
 			},
 			backgroundImage: {
 				'gradient-primary': 'var(--gradient-primary)',
+				'gradient-secondary': 'var(--gradient-secondary)',
 				'gradient-success': 'var(--gradient-success)',
 				'gradient-warning': 'var(--gradient-warning)',
 				'gradient-danger': 'var(--gradient-danger)',
-				'gradient-card': 'var(--gradient-card)'
+				'gradient-card': 'var(--gradient-card)',
+				'gradient-hero': 'var(--gradient-hero)',
+				'gradient-mesh': 'var(--gradient-mesh)'
 			},
 			boxShadow: {
 				'glow': 'var(--shadow-glow)',
+				'glow-lg': 'var(--shadow-glow-lg)',
 				'card': 'var(--shadow-card)',
-				'lg': 'var(--shadow-lg)'
+				'lg': 'var(--shadow-lg)',
+				'xl': 'var(--shadow-xl)'
 			},
 			transitionTimingFunction: {
 				'smooth': 'var(--transition-smooth)',
-				'spring': 'var(--transition-spring)'
+				'spring': 'var(--transition-spring)',
+				'bounce': 'var(--transition-bounce)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -123,7 +130,30 @@ export default {
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'float': 'float 6s ease-in-out infinite',
+				'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+				'fade-in': 'fadeIn 0.5s ease-out',
+				'slide-up': 'slideUp 0.5s ease-out',
+				'glow': 'glow 2s ease-in-out infinite alternate'
+			},
+			keyframes: {
+				float: {
+					'0%, 100%': { transform: 'translateY(0px)' },
+					'50%': { transform: 'translateY(-20px)' }
+				},
+				fadeIn: {
+					'0%': { opacity: '0' },
+					'100%': { opacity: '1' }
+				},
+				slideUp: {
+					'0%': { transform: 'translateY(20px)', opacity: '0' },
+					'100%': { transform: 'translateY(0)', opacity: '1' }
+				},
+				glow: {
+					'0%': { boxShadow: '0 0 20px hsl(var(--ai-primary) / 0.5)' },
+					'100%': { boxShadow: '0 0 40px hsl(var(--ai-primary) / 0.8)' }
+				}
 			}
 		}
 	},

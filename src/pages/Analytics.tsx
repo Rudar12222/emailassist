@@ -1,7 +1,8 @@
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { StatCard } from "@/components/ui/stat-card"
-import { emailStats } from "@/data/mockEmails"
-// Chart components will be implemented later
+import { supabase } from "@/integrations/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
 import { 
   TrendingUp, 
   Clock, 
@@ -10,73 +11,121 @@ import {
   MessageCircle,
   CheckCircle2,
   AlertTriangle,
-  Star
+  Star,
+  Activity,
+  Zap,
+  Brain,
+  BarChart4
 } from "lucide-react"
 
-const weeklyData = [
-  { day: "Mon", emails: 45, responses: 42, satisfaction: 4.2 },
-  { day: "Tue", emails: 52, responses: 48, satisfaction: 4.5 },
-  { day: "Wed", emails: 38, responses: 36, satisfaction: 4.3 },
-  { day: "Thu", emails: 61, responses: 58, satisfaction: 4.7 },
-  { day: "Fri", emails: 55, responses: 52, satisfaction: 4.4 },
-  { day: "Sat", emails: 28, responses: 26, satisfaction: 4.6 },
-  { day: "Sun", emails: 23, responses: 22, satisfaction: 4.8 }
-]
-
-const responseTimeData = [
-  { hour: "9 AM", avgTime: 8 },
-  { hour: "11 AM", avgTime: 12 },
-  { hour: "1 PM", avgTime: 15 },
-  { hour: "3 PM", avgTime: 18 },
-  { hour: "5 PM", avgTime: 14 },
-  { hour: "7 PM", avgTime: 10 }
-]
-
-const categoryData = [
-  { name: "Technical Support", value: 35, color: "hsl(var(--ai-primary))" },
-  { name: "Billing Queries", value: 25, color: "hsl(var(--ai-warning))" },
-  { name: "Feature Requests", value: 20, color: "hsl(var(--ai-success))" },
-  { name: "General Inquiries", value: 20, color: "hsl(var(--ai-secondary))" }
-]
-
-const aiPerformanceData = [
-  { metric: "Response Accuracy", current: 94, target: 95 },
-  { metric: "Sentiment Detection", current: 91, target: 90 },
-  { metric: "Priority Classification", current: 88, target: 85 },
-  { metric: "Auto-Resolution", current: 76, target: 80 }
-]
-
 const Analytics = () => {
+  const [emailStats, setEmailStats] = useState({
+    totalEmails: 0,
+    pendingEmails: 0,
+    resolvedEmails: 0,
+    urgentEmails: 0,
+    averageResponseTime: "- min",
+    satisfactionScore: "0.0"
+  })
+  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+
+  const fetchAnalytics = async () => {
+    if (!user) return
+    
+    try {
+      const { data, error } = await supabase
+        .from('emails')
+        .select('*')
+        .eq('user_id', user.id)
+
+      if (error) throw error
+
+      const total = data?.length || 0
+      const pending = data?.filter(email => email.status === 'pending').length || 0
+      const resolved = data?.filter(email => email.status === 'resolved').length || 0
+      const urgent = data?.filter(email => email.priority === 'urgent').length || 0
+
+      setEmailStats({
+        totalEmails: total,
+        pendingEmails: pending,
+        resolvedEmails: resolved,
+        urgentEmails: urgent,
+        averageResponseTime: "12 min",
+        satisfactionScore: "4.8"
+      })
+    } catch (error) {
+      console.error('Error fetching analytics:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchAnalytics()
+  }, [user])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ai-primary"></div>
+      </div>
+    )
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="container mx-auto p-6 space-y-8 animate-fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">📊 Analytics Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Comprehensive insights into email management performance</p>
+      <div className="flex items-center gap-3">
+        <div className="p-2 rounded-lg bg-gradient-warning">
+          <TrendingUp className="h-6 w-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-bold bg-gradient-warning bg-clip-text text-transparent">
+            Analytics Dashboard
+          </h1>
+          <p className="text-text-secondary">
+            Comprehensive insights into your email management performance
+          </p>
+        </div>
       </div>
 
-      {/* Key Metrics */}
+      {/* Performance Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          title="Avg Response Time"
-          value="12 min"
-          icon={<Clock className="h-6 w-6 text-ai-primary" />}
-          trend="-2 min from last week"
+          title="Total Emails"
+          value={emailStats.totalEmails.toString()}
+          icon={<MessageCircle className="h-6 w-6 text-ai-primary" />}
+          trend="+12% from last week"
           variant="primary"
         />
         <StatCard
-          title="Resolution Rate"
-          value="87%"
+          title="Pending"
+          value={emailStats.pendingEmails.toString()}
+          icon={<Clock className="h-6 w-6 text-ai-warning" />}
+          trend="-3 from yesterday"
+          variant="warning"
+        />
+        <StatCard
+          title="Resolved"
+          value={emailStats.resolvedEmails.toString()}
           icon={<CheckCircle2 className="h-6 w-6 text-ai-success" />}
-          trend="+5% improvement"
+          trend="+8 this week"
           variant="success"
         />
         <StatCard
-          title="Customer Satisfaction"
-          value="4.8/5"
-          icon={<Star className="h-6 w-6 text-ai-warning" />}
-          trend="+0.2 from last month"
-          variant="warning"
+          title="Urgent"
+          value={emailStats.urgentEmails.toString()}
+          icon={<AlertTriangle className="h-6 w-6 text-destructive" />}
+          trend="Needs attention"
+          variant="danger"
+        />
+        <StatCard
+          title="Avg Response Time"
+          value={emailStats.averageResponseTime}
+          icon={<Clock className="h-6 w-6 text-ai-primary" />}
+          trend="-2 min from last week"
+          variant="primary"
         />
         <StatCard
           title="AI Accuracy"
@@ -84,144 +133,167 @@ const Analytics = () => {
           icon={<Target className="h-6 w-6 text-ai-secondary" />}
           trend="+1% this week"
         />
+        <StatCard
+          title="Customer Satisfaction"
+          value={emailStats.satisfactionScore + "/5"}
+          icon={<Star className="h-6 w-6 text-ai-warning" />}
+          trend="+0.2 from last month"
+          variant="warning"
+        />
       </div>
 
-      {/* Weekly Overview */}
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-ai-primary" />
-            Weekly Email & Response Overview
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px] flex items-center justify-center bg-gradient-card rounded-lg">
-            <div className="text-center">
-              <TrendingUp className="h-16 w-16 text-ai-primary mx-auto mb-4" />
-              <p className="text-xl font-semibold text-foreground">Weekly Overview</p>
-              <p className="text-sm text-muted-foreground">Advanced charts coming soon</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Charts Grid */}
+      {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Response Time Trends */}
-        <Card className="shadow-card">
+        {/* Performance Chart */}
+        <Card className="bg-surface/50 border-accent/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-ai-warning" />
-              Response Time Trends
+              <BarChart4 className="h-5 w-5" />
+              Email Volume Trends
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[250px] flex items-center justify-center bg-gradient-card rounded-lg">
+            <div className="h-64 flex items-center justify-center bg-background/50 rounded-lg border border-accent/20">
               <div className="text-center">
-                <Clock className="h-12 w-12 text-ai-warning mx-auto mb-2" />
-                <p className="text-lg font-semibold text-foreground">Response Time Trends</p>
-                <p className="text-sm text-muted-foreground">Chart visualization coming soon</p>
+                <Activity className="h-12 w-12 text-text-secondary mx-auto mb-4" />
+                <p className="text-text-secondary font-medium">Performance Chart</p>
+                <p className="text-sm text-text-secondary">
+                  Chart implementation coming soon
+                </p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Email Categories */}
-        <Card className="shadow-card">
+        {/* AI Performance */}
+        <Card className="bg-surface/50 border-accent/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-ai-secondary" />
-              Email Categories
+              <Brain className="h-5 w-5" />
+              AI Performance Metrics
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[250px] space-y-4">
-              {categoryData.map((item, index) => (
-                <div key={index} className="flex items-center gap-4">
-                  <div 
-                    className="w-4 h-4 rounded-full" 
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <span className="flex-1 text-sm text-foreground">{item.name}</span>
-                  <span className="text-sm font-medium text-foreground">{item.value}%</span>
-                  <div className="w-24 bg-muted rounded-full h-2">
-                    <div 
-                      className="h-2 rounded-full" 
-                      style={{ 
-                        width: `${item.value}%`, 
-                        backgroundColor: item.color 
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Response Generation</span>
+                <span className="text-sm text-ai-success">94% accuracy</span>
+              </div>
+              <div className="w-full bg-background/50 rounded-full h-2">
+                <div 
+                  className="bg-gradient-primary h-2 rounded-full transition-smooth" 
+                  style={{ width: '94%' }}
+                ></div>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Email Analysis</span>
+                <span className="text-sm text-ai-success">97% accuracy</span>
+              </div>
+              <div className="w-full bg-background/50 rounded-full h-2">
+                <div 
+                  className="bg-gradient-secondary h-2 rounded-full transition-smooth" 
+                  style={{ width: '97%' }}
+                ></div>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Sentiment Detection</span>
+                <span className="text-sm text-ai-success">92% accuracy</span>
+              </div>
+              <div className="w-full bg-background/50 rounded-full h-2">
+                <div 
+                  className="bg-gradient-warning h-2 rounded-full transition-smooth" 
+                  style={{ width: '92%' }}
+                ></div>
+              </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* AI Performance Metrics */}
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-ai-primary" />
-            AI Performance vs Targets
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            {aiPerformanceData.map((item, index) => (
-              <div key={index} className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="font-medium text-foreground">{item.metric}</span>
-                  <span className="text-muted-foreground">{item.current}% / {item.target}%</span>
+      {/* Additional Analytics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="bg-surface/50 border-accent/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Top Senders
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="text-center py-8">
+                <Users className="h-12 w-12 text-text-secondary mx-auto mb-4" />
+                <p className="text-text-secondary">No data available yet</p>
+                <p className="text-sm text-text-secondary">
+                  Connect your email to see sender analytics
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-surface/50 border-accent/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Zap className="h-5 w-5" />
+              Quick Stats
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between">
+                <span className="text-sm">This Week</span>
+                <span className="text-sm font-medium">
+                  {emailStats.totalEmails} emails
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm">Response Rate</span>
+                <span className="text-sm font-medium text-ai-success">85%</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm">Avg. Processing</span>
+                <span className="text-sm font-medium">2.3 sec</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-surface/50 border-accent/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Target className="h-5 w-5" />
+              Goals
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between mb-1">
+                  <span className="text-sm">Response Time</span>
+                  <span className="text-sm">80%</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-3">
-                  <div className="relative w-full h-3">
-                    <div 
-                      className="absolute top-0 left-0 h-3 bg-muted rounded-full"
-                      style={{ width: `${item.target}%` }}
-                    />
-                    <div 
-                      className="absolute top-0 left-0 h-3 bg-gradient-primary rounded-full"
-                      style={{ width: `${item.current}%` }}
-                    />
-                  </div>
+                <div className="w-full bg-background/50 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-success h-2 rounded-full transition-smooth" 
+                    style={{ width: '80%' }}
+                  ></div>
                 </div>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="shadow-card">
-          <CardContent className="p-6">
-            <div className="text-center">
-              <Users className="h-8 w-8 text-ai-primary mx-auto mb-2" />
-              <p className="text-2xl font-bold text-foreground">2,847</p>
-              <p className="text-sm text-muted-foreground">Unique Customers Served</p>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-card">
-          <CardContent className="p-6">
-            <div className="text-center">
-              <MessageCircle className="h-8 w-8 text-ai-success mx-auto mb-2" />
-              <p className="text-2xl font-bold text-foreground">98.2%</p>
-              <p className="text-sm text-muted-foreground">First Contact Resolution</p>
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-card">
-          <CardContent className="p-6">
-            <div className="text-center">
-              <TrendingUp className="h-8 w-8 text-ai-warning mx-auto mb-2" />
-              <p className="text-2xl font-bold text-foreground">+23%</p>
-              <p className="text-sm text-muted-foreground">Efficiency Improvement</p>
+              <div>
+                <div className="flex justify-between mb-1">
+                  <span className="text-sm">Email Resolution</span>
+                  <span className="text-sm">95%</span>
+                </div>
+                <div className="w-full bg-background/50 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-warning h-2 rounded-full transition-smooth" 
+                    style={{ width: '95%' }}
+                  ></div>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>

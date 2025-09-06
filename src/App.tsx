@@ -8,7 +8,9 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AppSidebar } from "./components/AppSidebar";
 import Dashboard from "./pages/Dashboard";
 import Inbox from "./pages/Inbox";
+import AIResponses from "./pages/AIResponses";
 import Analytics from "./pages/Analytics";
+import Settings from "./pages/Settings";
 import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
 
@@ -46,7 +48,9 @@ const AuthenticatedApp = () => {
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/inbox" element={<Inbox />} />
+              <Route path="/ai-responses" element={<AIResponses />} />
               <Route path="/analytics" element={<Analytics />} />
+              <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </div>

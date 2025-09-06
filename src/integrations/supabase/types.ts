@@ -19,6 +19,7 @@ export type Database = {
           ai_response: string | null
           body: string
           created_at: string
+          gmail_id: string | null
           id: string
           priority: string
           received_at: string
@@ -35,6 +36,7 @@ export type Database = {
           ai_response?: string | null
           body: string
           created_at?: string
+          gmail_id?: string | null
           id?: string
           priority?: string
           received_at?: string
@@ -51,6 +53,7 @@ export type Database = {
           ai_response?: string | null
           body?: string
           created_at?: string
+          gmail_id?: string | null
           id?: string
           priority?: string
           received_at?: string

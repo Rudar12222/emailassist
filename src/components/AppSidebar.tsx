@@ -32,7 +32,7 @@ import {
 const navigation = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Inbox", url: "/inbox", icon: Inbox },
-  { title: "AI Responses", url: "/responses", icon: MessageSquare },
+  { title: "AI Responses", url: "/ai-responses", icon: MessageSquare },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Settings", url: "/settings", icon: Settings },
 ]

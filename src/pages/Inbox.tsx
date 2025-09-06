@@ -1,22 +1,96 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { EmailCard } from "@/components/ui/email-card"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { mockEmails } from "@/data/mockEmails"
-import { Search, Filter, RefreshCw, Mail } from "lucide-react"
+import { Search, Filter, RefreshCw, Mail, Plus } from "lucide-react"
+import { supabase } from "@/integrations/supabase/client"
+import { useAuth } from "@/contexts/AuthContext"
+import { useToast } from "@/hooks/use-toast"
 
 const Inbox = () => {
   const [searchTerm, setSearchTerm] = useState("")
   const [priorityFilter, setPriorityFilter] = useState<string>("all")
   const [sentimentFilter, setSentimentFilter] = useState<string>("all")
+  const [emails, setEmails] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [syncing, setSyncing] = useState(false)
+  const { user } = useAuth()
+  const { toast } = useToast()
 
-  const filteredEmails = mockEmails.filter(email => {
-    const matchesSearch = email.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         email.sender.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         email.body.toLowerCase().includes(searchTerm.toLowerCase())
+  const fetchEmails = async () => {
+    if (!user) return
+    
+    try {
+      const { data, error } = await supabase
+        .from('emails')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('received_at', { ascending: false })
+
+      if (error) throw error
+      setEmails(data || [])
+    } catch (error) {
+      console.error('Error fetching emails:', error)
+      toast({
+        title: "Error",
+        description: "Failed to fetch emails",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const syncGmailEmails = async () => {
+    if (!user) return
+    
+    setSyncing(true)
+    try {
+      // Request Gmail permissions and get access token
+      const provider = 'google'
+      const scopes = 'https://www.googleapis.com/auth/gmail.readonly'
+      
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          scopes,
+          redirectTo: `${window.location.origin}/inbox`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      })
+
+      if (error) throw error
+
+      toast({
+        title: "Gmail Sync Started",
+        description: "Please authorize Gmail access to sync your emails",
+      })
+    } catch (error) {
+      console.error('Error syncing Gmail:', error)
+      toast({
+        title: "Sync Error",
+        description: "Failed to start Gmail sync",
+        variant: "destructive",
+      })
+    } finally {
+      setSyncing(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchEmails()
+  }, [user])
+
+  const filteredEmails = emails.filter(email => {
+    const matchesSearch = email.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         email.sender_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         email.body?.toLowerCase().includes(searchTerm.toLowerCase())
     
     const matchesPriority = priorityFilter === "all" || email.priority === priorityFilter
     const matchesSentiment = sentimentFilter === "all" || email.sentiment === sentimentFilter
@@ -24,14 +98,42 @@ const Inbox = () => {
     return matchesSearch && matchesPriority && matchesSentiment
   })
 
-  const handleGenerateResponse = (emailId: string) => {
-    console.log("Generating response for email:", emailId)
-    // This would trigger AI response generation
+  const handleGenerateResponse = async (emailId: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-email', {
+        body: { emailId, action: 'generate_response' }
+      })
+
+      if (error) throw error
+
+      toast({
+        title: "Response Generated",
+        description: "AI response has been generated for this email",
+      })
+      
+      // Refresh emails to show the new response
+      fetchEmails()
+    } catch (error) {
+      console.error('Error generating response:', error)
+      toast({
+        title: "Error",
+        description: "Failed to generate AI response",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleViewDetails = (emailId: string) => {
-    console.log("Viewing details for email:", emailId)
-    // This would open email details modal/page
+    // Navigate to AI response page with email ID
+    window.location.href = `/ai-responses?emailId=${emailId}`
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ai-primary"></div>
+      </div>
+    )
   }
 
   return (
@@ -42,9 +144,13 @@ const Inbox = () => {
           <h1 className="text-3xl font-bold text-foreground">📬 Email Inbox</h1>
           <p className="text-muted-foreground mt-1">Manage and respond to incoming support emails</p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90 transition-smooth">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Sync Emails
+        <Button 
+          onClick={syncGmailEmails}
+          disabled={syncing}
+          className="bg-gradient-primary hover:opacity-90 transition-smooth"
+        >
+          <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />
+          {syncing ? 'Syncing...' : 'Sync Gmail'}
         </Button>
       </div>
 
@@ -122,19 +228,47 @@ const Inbox = () => {
             .map((email) => (
               <EmailCard
                 key={email.id}
-                email={email}
-                onGenerateResponse={handleGenerateResponse}
-                onViewDetails={handleViewDetails}
+                email={{
+                  id: email.id,
+                  sender: email.sender_email,
+                  subject: email.subject,
+                  body: email.body,
+                  timestamp: new Date(email.received_at).toLocaleDateString(),
+                  priority: email.priority,
+                  sentiment: email.sentiment,
+                  aiResponse: email.ai_response,
+                  extracted: {
+                    contactDetails: email.sender_email,
+                    requirements: ["Email support"],
+                    keywords: []
+                  }
+                }}
+                onGenerateResponse={() => handleGenerateResponse(email.id)}
+                onViewDetails={() => handleViewDetails(email.id)}
+                className="hover-scale"
               />
             ))
         ) : (
-          <Card className="shadow-card">
-            <CardContent className="text-center py-12">
-              <Mail className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">No emails found</h3>
-              <p className="text-muted-foreground">
-                Try adjusting your search criteria or filters
+          <Card className="bg-surface/30 border-accent/20">
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Mail className="h-12 w-12 text-text-secondary mb-4" />
+              <h3 className="text-lg font-medium mb-2">No emails found</h3>
+              <p className="text-text-secondary text-center">
+                {emails.length === 0 
+                  ? "Connect your Gmail account to start managing your emails with AI assistance."
+                  : "Try adjusting your filters to find the emails you're looking for."
+                }
               </p>
+              {emails.length === 0 && (
+                <Button 
+                  onClick={syncGmailEmails}
+                  disabled={syncing}
+                  className="mt-4 bg-gradient-primary hover:opacity-90"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Connect Gmail
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}

@@ -61,28 +61,28 @@ const Analytics = () => {
           title="Avg Response Time"
           value="12 min"
           icon={<Clock className="h-6 w-6 text-ai-primary" />}
-          trend={{ value: "-2 min from last week", isPositive: true }}
+          trend="-2 min from last week"
           variant="primary"
         />
         <StatCard
           title="Resolution Rate"
           value="87%"
           icon={<CheckCircle2 className="h-6 w-6 text-ai-success" />}
-          trend={{ value: "+5% improvement", isPositive: true }}
+          trend="+5% improvement"
           variant="success"
         />
         <StatCard
           title="Customer Satisfaction"
           value="4.8/5"
           icon={<Star className="h-6 w-6 text-ai-warning" />}
-          trend={{ value: "+0.2 from last month", isPositive: true }}
+          trend="+0.2 from last month"
           variant="warning"
         />
         <StatCard
           title="AI Accuracy"
           value="94%"
           icon={<Target className="h-6 w-6 text-ai-secondary" />}
-          trend={{ value: "+1% this week", isPositive: true }}
+          trend="+1% this week"
         />
       </div>
 
